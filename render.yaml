@@ -1,6 +1,7 @@
-# Render Blueprint for Smart Campus (Docker Web Service)
-# Connect this GitHub repo at https://dashboard.render.com -> New -> Blueprint
-# Set the MySQL and Admin environment variables securely in the Render dashboard.
+# Render Blueprint for Smart Campus (Free Docker Web Service)
+# Deploys out-of-the-box with zero external setup (uses embedded MariaDB when
+# SMART_CAMPUS_DB_URL is unset). For persistent production data, optionally add
+# SMART_CAMPUS_DB_URL, SMART_CAMPUS_DB_USER, and SMART_CAMPUS_DB_PASSWORD in Render.
 services:
   - type: web
     name: smart-campus-lost-found
@@ -8,17 +9,7 @@ services:
     plan: free
     healthCheckPath: /about
     envVars:
-      - key: SMART_CAMPUS_DB_URL
-        sync: false
-      - key: SMART_CAMPUS_DB_USER
-        sync: false
-      - key: SMART_CAMPUS_DB_PASSWORD
-        sync: false
-      - key: SMART_CAMPUS_ADMIN_NAME
-        value: Campus Administrator
-      - key: SMART_CAMPUS_ADMIN_EMAIL
-        sync: false
-      - key: SMART_CAMPUS_ADMIN_PASSWORD
-        sync: false
       - key: SMART_CAMPUS_UPLOAD_DIR
         value: /app/uploads
+      - key: SMART_CAMPUS_ADMIN_NAME
+        value: Campus Administrator

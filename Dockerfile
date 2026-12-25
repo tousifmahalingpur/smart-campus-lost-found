@@ -1,5 +1,7 @@
 # Multi-stage Dockerfile for deploying Smart Campus (Jakarta Servlet 6.0 / Tomcat 10.1)
-# Works out-of-the-box on Render, Railway, Fly.io, and local Docker.
+# Supports BOTH:
+#   1. Zero-config free live demo (embedded low-memory MariaDB if SMART_CAMPUS_DB_URL is unset)
+#   2. Production external MySQL (when SMART_CAMPUS_DB_URL / USER / PASSWORD are provided)
 
 # Stage 1: Build the WAR package with Maven + JDK 17
 FROM maven:3.9-eclipse-temurin-17 AS build
@@ -11,8 +13,13 @@ RUN mvn -B -q dependency:go-offline
 COPY src ./src
 RUN mvn -B package -DskipTests
 
-# Stage 2: Run on Apache Tomcat 10.1 (JDK 17)
+# Stage 2: Run on Apache Tomcat 10.1 (JDK 17) with optional embedded MariaDB
 FROM tomcat:10.1-jdk17
+
+# Install lightweight MariaDB (MySQL-compatible) for zero-config free cloud hosting
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends mariadb-server mariadb-client \
+    && rm -rf /var/lib/apt/lists/*
 
 # Remove default Tomcat sample apps
 RUN rm -rf /usr/local/tomcat/webapps/*
@@ -20,11 +27,15 @@ RUN rm -rf /usr/local/tomcat/webapps/*
 # Deploy as ROOT.war so the app serves cleanly at "/"
 COPY --from=build /app/target/smart-campus.war /usr/local/tomcat/webapps/ROOT.war
 
-# Create persistent/writable uploads directory
+# Copy database initialization script and entrypoint
+COPY database/smart_campus_db.sql /app/init/smart_campus_db.sql
+COPY docker-entrypoint.sh /app/docker-entrypoint.sh
+RUN sed -i 's/\r$//' /app/docker-entrypoint.sh && chmod +x /app/docker-entrypoint.sh
+
+# Create writable uploads directory
 RUN mkdir -p /app/uploads
 ENV SMART_CAMPUS_UPLOAD_DIR=/app/uploads
 
 EXPOSE 8080
 
-# Support dynamic $PORT injected by cloud hosts (Render, Railway, Fly.io)
-CMD ["sh", "-c", "sed -i \"s/port=\\\"8080\\\"/port=\\\"${PORT:-8080}\\\"/g\" /usr/local/tomcat/conf/server.xml && exec catalina.sh run"]
+CMD ["/app/docker-entrypoint.sh"]
