@@ -1,0 +1,11 @@
+target/
+.git/
+.vscode/
+.idea/
+uploads/
+src/main/resources/db.properties
+*.log
+*.war
+*.class
+.DS_Store
+Thumbs.db

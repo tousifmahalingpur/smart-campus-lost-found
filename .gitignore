@@ -1,0 +1,24 @@
+# Maven & Java build outputs
+target/
+*.war
+*.class
+*.log
+
+# Local secrets & configuration (copy from db.properties.example)
+src/main/resources/db.properties
+
+# Uploaded user images
+uploads/
+
+# IDE metadata
+.idea/
+.vscode/
+*.iml
+.settings/
+.classpath
+.project
+.factorypath
+
+# OS files
+.DS_Store
+Thumbs.db

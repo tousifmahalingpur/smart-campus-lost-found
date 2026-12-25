@@ -1,0 +1,13 @@
+# Copy this file to db.properties and set your local MySQL credentials,
+# OR provide environment variables SMART_CAMPUS_DB_URL, SMART_CAMPUS_DB_USER, SMART_CAMPUS_DB_PASSWORD.
+# Never commit real passwords to version control.
+
+db.url=jdbc:mysql://localhost:3306/smart_campus_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Kolkata&characterEncoding=UTF-8
+db.username=root
+db.password=CHANGE_ME_LOCAL_MYSQL_PASSWORD
+
+# Optional: Directory where uploaded item images are stored (defaults to <user.home>/smart-campus-uploads)
+# upload.dir=C:/smart-campus-uploads
+
+# Optional: Minimum matching percentage (0-100) required to suggest potential matches (default: 60)
+matching.threshold=60
