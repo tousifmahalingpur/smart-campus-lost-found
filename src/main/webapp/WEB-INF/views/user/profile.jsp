@@ -12,7 +12,7 @@
 <main class="container py-4">
     <div class="row g-4">
         <div class="col-lg-3">
-            <jsp:include page="/WEB-INF/views/common/sidebar.jspf">
+            <jsp:include page="/WEB-INF/views/common/sidebar.jsp">
                 <jsp:param name="mode" value="user"/>
                 <jsp:param name="active" value="profile"/>
             </jsp:include>
@@ -38,17 +38,17 @@
                             <div class="mb-3">
                                 <label for="name" class="form-label small fw-semibold">Full Name</label>
                                 <input type="text" class="form-control" id="name" name="name" required
-                                       value="<c:out value='${sessionScope.loggedInUser.name}'/>">
+                                       value="<c:out value='${requestScope.name != null ? requestScope.name : sessionScope.loggedInUser.name}'/>">
                             </div>
                             <div class="mb-3">
                                 <label for="phone" class="form-label small fw-semibold">Phone Number</label>
                                 <input type="tel" class="form-control" id="phone" name="phone" required
-                                       value="<c:out value='${sessionScope.loggedInUser.phone}'/>">
+                                       value="<c:out value='${requestScope.phone != null ? requestScope.phone : sessionScope.loggedInUser.phone}'/>">
                             </div>
                             <div class="mb-4">
                                 <label for="department" class="form-label small fw-semibold">Department</label>
                                 <input type="text" class="form-control" id="department" name="department"
-                                       value="<c:out value='${sessionScope.loggedInUser.department}'/>">
+                                       value="<c:out value='${requestScope.department != null ? requestScope.department : sessionScope.loggedInUser.department}'/>">
                             </div>
                             <button type="submit" class="btn btn-sc-primary w-100">Save Profile Changes</button>
                         </form>

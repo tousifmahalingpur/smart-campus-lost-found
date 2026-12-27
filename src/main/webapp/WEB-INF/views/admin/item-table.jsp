@@ -76,12 +76,16 @@
                                 <input type="hidden" name="returnTo" value="${param.formAction}">
                                 <div class="d-flex gap-1">
                                     <select name="newStatus" class="form-select form-select-sm" style="width: 145px;">
+                                        <c:if test="${item.status == 'CLAIM_APPROVED' or item.status == 'RECOVERED'}">
+                                            <option value="" selected disabled>${item.status} (use workflow)</option>
+                                        </c:if>
                                         <option value="OPEN" ${item.status == 'OPEN' ? 'selected' : ''}>OPEN</option>
-                                        <option value="CLAIM_APPROVED" ${item.status == 'CLAIM_APPROVED' ? 'selected' : ''}>CLAIM_APPROVED</option>
-                                        <option value="RECOVERED" ${item.status == 'RECOVERED' ? 'selected' : ''}>RECOVERED</option>
                                         <option value="REJECTED" ${item.status == 'REJECTED' ? 'selected' : ''}>REJECTED</option>
                                         <option value="CLOSED" ${item.status == 'CLOSED' ? 'selected' : ''}>CLOSED</option>
                                     </select>
+                                    <c:if test="${item.status == 'CLAIM_APPROVED' or item.status == 'RECOVERED'}">
+                                        <small class="text-muted">Use the claim or handover workflow to advance this item.</small>
+                                    </c:if>
                                     <button type="submit" class="btn btn-sm btn-outline-primary">Update</button>
                                 </div>
                                 <input type="text" name="remarks" class="form-control form-control-sm"

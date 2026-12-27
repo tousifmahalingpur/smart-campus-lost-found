@@ -220,6 +220,14 @@ public class ItemDAO {
         }
     }
 
+    public boolean deleteRecoveredItem(Connection conn, int itemId) throws SQLException {
+        String sql = "DELETE FROM items WHERE item_id = ? AND status = 'RECOVERED'";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, itemId);
+            return ps.executeUpdate() == 1;
+        }
+    }
+
     public void updatePrivacyAndNotes(int itemId, String privateNotes, boolean hideImageFromPublic) {
         String sql = "UPDATE items SET private_notes = ?, hide_image_from_public = ? WHERE item_id = ?";
         try (Connection conn = DBConnection.getConnection();

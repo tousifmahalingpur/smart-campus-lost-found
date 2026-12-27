@@ -108,7 +108,7 @@ erDiagram
 | `items` | `item_id` | `user_id` → `users(user_id)` (`ON DELETE RESTRICT`) | Stores `LOST` and `FOUND` item reports, searchable attributes, and private verification notes. |
 | `claims` | `claim_id` | `item_id` → `items(item_id)` (`ON DELETE CASCADE`), `claimant_id` → `users(user_id)` (`ON DELETE RESTRICT`), `reviewed_by` → `users(user_id)` (`ON DELETE SET NULL`) | Tracks ownership claims, private evidence, and admin approval/rejection decisions. |
 | `notifications` | `notification_id` | `user_id` → `users(user_id)` (`ON DELETE CASCADE`), `related_item_id` → `items(item_id)` (`ON DELETE SET NULL`) | Delivers in-app notifications with unread/read state. |
-| `item_status_history` | `history_id` | `item_id` → `items(item_id)` (`ON DELETE CASCADE`), `changed_by` → `users(user_id)` (`ON DELETE RESTRICT`) | Immutable audit trail of item status transitions (`OPEN` → `CLAIM_APPROVED` → `RECOVERED`, etc.). |
+| `item_status_history` | `history_id` | `item_id` → `items(item_id)` (`ON DELETE CASCADE`), `changed_by` → `users(user_id)` (`ON DELETE RESTRICT`) | Audit trail of item status transitions (`OPEN` → `CLAIM_APPROVED` → `RECOVERED`, etc.); history is removed if an administrator permanently deletes a recovered item. |
 | `match_logs` | `match_id` | `lost_item_id` → `items(item_id)` (`ON DELETE CASCADE`), `found_item_id` → `items(item_id)` (`ON DELETE CASCADE`) | Prevents duplicate match notifications and stores user dismissal preferences. |
 
 ## 3. Initial Administrator Setup

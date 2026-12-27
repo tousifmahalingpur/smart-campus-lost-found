@@ -1,6 +1,7 @@
 package com.smartcampus.dao;
 
 import com.smartcampus.exception.AppException;
+import com.smartcampus.exception.ValidationException;
 import com.smartcampus.model.User;
 import com.smartcampus.util.DBConnection;
 
@@ -17,11 +18,34 @@ import java.util.List;
  */
 public class UserDAO {
 
+    private static final String ADMIN_CAPACITY_LOCK = "smart_campus_admin_capacity";
+
     public int createUser(User user) {
+        try (Connection conn = DBConnection.getConnection()) {
+            boolean adminLockAcquired = user.getRole() == User.Role.ADMIN;
+            try {
+                if (adminLockAcquired) {
+                    acquireAdminCapacityLock(conn);
+                    if (countAdmins(conn) >= 2) {
+                        throw new ValidationException("The maximum of two administrator accounts has been reached.");
+                    }
+                }
+
+                return insertUser(conn, user);
+            } finally {
+                if (adminLockAcquired) {
+                    releaseAdminCapacityLock(conn);
+                }
+            }
+        } catch (SQLException e) {
+            throw new AppException("Error creating user account.", e);
+        }
+    }
+
+    private int insertUser(Connection conn, User user) throws SQLException {
         String sql = "INSERT INTO users (name, email, phone, department, password_hash, role, account_status) "
                 + "VALUES (?, ?, ?, ?, ?, ?, ?)";
-        try (Connection conn = DBConnection.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+        try (PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             ps.setString(1, user.getName());
             ps.setString(2, user.getEmail().toLowerCase());
             ps.setString(3, user.getPhone());
@@ -37,9 +61,7 @@ public class UserDAO {
                     return id;
                 }
             }
-            throw new AppException("Failed to retrieve generated user ID.");
-        } catch (SQLException e) {
-            throw new AppException("Error creating user account.", e);
+            throw new SQLException("Failed to retrieve generated user ID.");
         }
     }
 
@@ -122,13 +144,21 @@ public class UserDAO {
     }
 
     public boolean hasAnyAdmin() {
-        String sql = "SELECT COUNT(*) FROM users WHERE role = 'ADMIN'";
-        try (Connection conn = DBConnection.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
-            return rs.next() && rs.getInt(1) > 0;
+        return countAdmins() > 0;
+    }
+
+    public int countAdmins() {
+        try (Connection conn = DBConnection.getConnection()) {
+            return countAdmins(conn);
         } catch (SQLException e) {
             throw new AppException("Error checking administrator existence.", e);
+        }
+    }
+
+    private int countAdmins(Connection conn) throws SQLException {
+        try (PreparedStatement ps = conn.prepareStatement("SELECT COUNT(*) FROM users WHERE role = 'ADMIN'");
+             ResultSet rs = ps.executeQuery()) {
+            return rs.next() ? rs.getInt(1) : 0;
         }
     }
 
@@ -171,14 +201,61 @@ public class UserDAO {
     }
 
     public void updateRole(int userId, User.Role role) {
-        String sql = "UPDATE users SET role = ? WHERE user_id = ?";
-        try (Connection conn = DBConnection.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setString(1, role.name());
-            ps.setInt(2, userId);
-            ps.executeUpdate();
+        try (Connection conn = DBConnection.getConnection()) {
+            boolean adminLockAcquired = role == User.Role.ADMIN;
+            try {
+                if (adminLockAcquired) {
+                    acquireAdminCapacityLock(conn);
+                    if (!isAdmin(conn, userId) && countAdmins(conn) >= 2) {
+                        throw new ValidationException("The maximum of two administrator accounts has been reached.");
+                    }
+                }
+
+                try (PreparedStatement ps = conn.prepareStatement(
+                        "UPDATE users SET role = ? WHERE user_id = ?")) {
+                    ps.setString(1, role.name());
+                    ps.setInt(2, userId);
+                    ps.executeUpdate();
+                }
+            } finally {
+                if (adminLockAcquired) {
+                    releaseAdminCapacityLock(conn);
+                }
+            }
         } catch (SQLException e) {
             throw new AppException("Error updating user role.", e);
+        }
+    }
+
+    private boolean isAdmin(Connection conn, int userId) throws SQLException {
+        try (PreparedStatement ps = conn.prepareStatement(
+                "SELECT 1 FROM users WHERE user_id = ? AND role = 'ADMIN'")) {
+            ps.setInt(1, userId);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next();
+            }
+        }
+    }
+
+    private void acquireAdminCapacityLock(Connection conn) throws SQLException {
+        try (PreparedStatement ps = conn.prepareStatement("SELECT GET_LOCK(?, 10)")) {
+            ps.setString(1, ADMIN_CAPACITY_LOCK);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (!rs.next() || rs.getInt(1) != 1) {
+                    throw new AppException("Could not reserve an administrator slot. Please retry.");
+                }
+            }
+        }
+    }
+
+    private void releaseAdminCapacityLock(Connection conn) throws SQLException {
+        try (PreparedStatement ps = conn.prepareStatement("SELECT RELEASE_LOCK(?)")) {
+            ps.setString(1, ADMIN_CAPACITY_LOCK);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (!rs.next() || rs.getInt(1) != 1) {
+                    throw new AppException("Could not release the administrator account lock.");
+                }
+            }
         }
     }
 

@@ -11,8 +11,16 @@ import com.smartcampus.util.ValidationUtil;
  */
 public class AuthService {
 
-    private final UserDAO userDAO = new UserDAO();
+    private final UserDAO userDAO;
     private final NotificationService notificationService = new NotificationService();
+
+    public AuthService() {
+        this(new UserDAO());
+    }
+
+    AuthService(UserDAO userDAO) {
+        this.userDAO = userDAO;
+    }
 
     /**
      * Registers a new student or staff account. Always assigns Role.USER.
@@ -72,14 +80,20 @@ public class AuthService {
     /**
      * Authenticates an existing user or administrator using BCrypt password verification.
      */
-    public User authenticate(String email, String password) {
+    public User authenticate(String email, String password, String accountType) {
         String cleanEmail = ValidationUtil.trimToNull(email);
-        if (cleanEmail == null || password == null || password.isEmpty()) {
-            throw new ValidationException("Email and password are required.");
+        String cleanAccountType = ValidationUtil.trimToNull(accountType);
+        if (cleanEmail == null || password == null || password.isEmpty() || cleanAccountType == null) {
+            throw new ValidationException("Account type, email, and password are required.");
+        }
+        if (!"USER".equalsIgnoreCase(cleanAccountType) && !"ADMIN".equalsIgnoreCase(cleanAccountType)) {
+            throw new ValidationException("Please select a valid account type.");
         }
 
         User user = userDAO.findByEmail(cleanEmail);
-        if (user == null || !PasswordUtil.verifyPassword(password, user.getPasswordHash())) {
+        User.Role expectedRole = "ADMIN".equalsIgnoreCase(cleanAccountType) ? User.Role.ADMIN : User.Role.USER;
+        if (user == null || user.getRole() != expectedRole
+                || !PasswordUtil.verifyPassword(password, user.getPasswordHash())) {
             throw new ValidationException("Invalid email address or password.");
         }
 

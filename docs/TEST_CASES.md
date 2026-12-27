@@ -34,3 +34,5 @@ Run via `mvn test`:
 | TC-13 | Admin Claim | Admin approves claim via `/admin/claim-review` | Claim becomes `APPROVED`, item becomes `CLAIM_APPROVED` (not `RECOVERED`), competing pending claims rejected, history & notifications created. |
 | TC-14 | Recovery | Admin confirms physical handover on `/admin/recovery` | Item status changes from `CLAIM_APPROVED` to `RECOVERED`; history & notifications recorded. |
 | TC-15 | Security | Submit SQL injection string `' OR '1'='1` in search or login | Safely treated as literal string via `PreparedStatement`; no unauthorized rows returned. |
+| TC-16 | Claims | Submit a claim for another user's `OPEN` Found item | Claim appears as `PENDING` in My Claims and the administrator's Ownership Claims list. |
+| TC-17 | Admin Item Status | Set `CLAIM_APPROVED` or `RECOVERED` in the generic item status editor | Rejected; use Ownership Claims approval or Item Recovery after handover. |

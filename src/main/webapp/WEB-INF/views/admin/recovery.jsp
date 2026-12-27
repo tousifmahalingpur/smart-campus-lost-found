@@ -12,7 +12,7 @@
 <main class="container py-4">
     <div class="row g-4">
         <div class="col-lg-3">
-            <jsp:include page="/WEB-INF/views/common/sidebar.jspf">
+            <jsp:include page="/WEB-INF/views/common/sidebar.jsp">
                 <jsp:param name="mode" value="admin"/>
                 <jsp:param name="active" value="recovery"/>
             </jsp:include>
@@ -94,6 +94,7 @@
                                     <th>Type</th>
                                     <th>Category</th>
                                     <th>Last Updated</th>
+                                    <th>Action</th>
                                 </tr>
                                 </thead>
                                 <tbody class="small">
@@ -108,6 +109,18 @@
                                         <td><span class="badge ${item.itemType == 'LOST' ? 'badge-lost' : 'badge-found'}">${item.itemType}</span></td>
                                         <td><c:out value="${item.category}"/></td>
                                         <td class="text-muted">${item.updatedAt}</td>
+                                        <td>
+                                            <form method="post" action="${pageContext.request.contextPath}/admin/recovery"
+                                                  onsubmit="return confirm('Permanently delete this recovered item and its related records?');">
+                                                <input type="hidden" name="_csrf" value="${sessionScope.csrfToken}">
+                                                <input type="hidden" name="action" value="delete-recovered">
+                                                <input type="hidden" name="itemId" value="${item.itemId}">
+                                                <input type="hidden" name="returnTo" value="/admin/recovery">
+                                                <button type="submit" class="btn btn-sm btn-outline-danger text-nowrap">
+                                                    <i class="bi bi-trash me-1"></i>Delete
+                                                </button>
+                                            </form>
+                                        </td>
                                     </tr>
                                 </c:forEach>
                                 </tbody>

@@ -71,6 +71,19 @@ public final class FileUploadUtil {
         return safeFileName;
     }
 
+    public static void deleteItemImage(String fileName) throws IOException {
+        if (fileName == null || fileName.isBlank()) {
+            return;
+        }
+
+        Path uploadDir = AppConfig.getUploadDirectory();
+        Path imagePath = uploadDir.resolve(fileName).normalize();
+        if (!uploadDir.equals(imagePath.getParent())) {
+            throw new IOException("Invalid stored image path.");
+        }
+        Files.deleteIfExists(imagePath);
+    }
+
     private static String extractExtension(String fileName) {
         int lastDot = fileName.lastIndexOf('.');
         if (lastDot < 0) {

@@ -7,7 +7,7 @@ import java.io.Console;
 import java.util.Scanner;
 
 /**
- * Command-line setup utility for creating the initial secure Administrator account
+ * Command-line setup utility for creating up to two secure Administrator accounts
  * without storing any hardcoded admin password in source code or SQL scripts.
  *
  * Usage:
@@ -21,6 +21,14 @@ public class AdminSetupTool {
         System.out.println("============================================================");
 
         try (Scanner scanner = new Scanner(System.in)) {
+            UserDAO userDAO = new UserDAO();
+            int adminCount = userDAO.countAdmins();
+            if (adminCount >= 2) {
+                System.err.println("Error: The maximum of two administrator accounts has been reached.");
+                return;
+            }
+            System.out.println("Creating administrator account " + (adminCount + 1) + " of 2.");
+
             System.out.print("Administrator Full Name [Campus Administrator]: ");
             String name = scanner.nextLine().trim();
             if (name.isEmpty()) {
@@ -62,7 +70,6 @@ public class AdminSetupTool {
                 System.exit(1);
             }
 
-            UserDAO userDAO = new UserDAO();
             User existing = userDAO.findByEmail(email);
             if (existing != null) {
                 System.err.println("Error: An account with email '" + email + "' already exists.");

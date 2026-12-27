@@ -20,11 +20,27 @@
                         <i class="bi bi-shield-lock-fill fs-3"></i>
                     </div>
                     <h3 class="fw-bold mb-1">Sign In to Smart Campus</h3>
-                    <p class="text-muted small mb-0">Access your campus lost &amp; found dashboard</p>
+                    <p class="text-muted small mb-0">Sign in to your campus lost &amp; found account</p>
                 </div>
 
                 <form method="post" action="${pageContext.request.contextPath}/login" data-loading>
                     <input type="hidden" name="_csrf" value="${sessionScope.csrfToken}">
+
+                    <fieldset class="mb-3">
+                        <legend class="form-label fw-semibold fs-6">Sign in as</legend>
+                        <div class="d-flex gap-4">
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="accountType" id="accountTypeUser"
+                                       value="USER" ${empty accountType || accountType == 'USER' ? 'checked' : ''}>
+                                <label class="form-check-label" for="accountTypeUser">User</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="accountType" id="accountTypeAdmin"
+                                       value="ADMIN" ${accountType == 'ADMIN' ? 'checked' : ''}>
+                                <label class="form-check-label" for="accountTypeAdmin">Administrator</label>
+                            </div>
+                        </div>
+                    </fieldset>
 
                     <div class="mb-3">
                         <label for="email" class="form-label fw-semibold">Email Address</label>

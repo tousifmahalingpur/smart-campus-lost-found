@@ -1,5 +1,6 @@
 package com.smartcampus.controller.admin;
 
+import com.smartcampus.exception.AppException;
 import com.smartcampus.exception.ValidationException;
 import com.smartcampus.model.Item;
 import com.smartcampus.model.User;
@@ -90,6 +91,9 @@ public class AdminItemServlet extends HttpServlet {
             if ("recover".equalsIgnoreCase(action)) {
                 claimService.markItemRecovered(admin, itemId, remarks);
                 session.setAttribute(Constants.FLASH_SUCCESS, "Item marked as RECOVERED and logged in audit history.");
+            } else if ("delete-recovered".equalsIgnoreCase(action)) {
+                adminService.deleteRecoveredItem(admin, itemId);
+                session.setAttribute(Constants.FLASH_SUCCESS, "Recovered item and its related records were deleted.");
             } else if ("privacy".equalsIgnoreCase(action)) {
                 String privateNotes = req.getParameter("privateNotes");
                 boolean hideImg = "on".equalsIgnoreCase(req.getParameter("hideImageFromPublic"))
@@ -106,6 +110,8 @@ public class AdminItemServlet extends HttpServlet {
                 session.setAttribute(Constants.FLASH_SUCCESS, "Item status updated to " + newStatus.name() + ".");
             }
         } catch (IllegalArgumentException | ValidationException e) {
+            session.setAttribute(Constants.FLASH_ERROR, e.getMessage());
+        } catch (AppException e) {
             session.setAttribute(Constants.FLASH_ERROR, e.getMessage());
         }
 

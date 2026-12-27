@@ -1,12 +1,26 @@
 document.addEventListener('DOMContentLoaded', function () {
     // Show loading spinner on form submissions that declare data-loading
     document.querySelectorAll('form[data-loading]').forEach(function (form) {
-        form.addEventListener('submit', function () {
+        form.addEventListener('submit', function (event) {
             if (!form.checkValidity()) {
                 return;
             }
-            const submitBtn = form.querySelector('button[type="submit"]');
+            if (form.dataset.submitting === 'true') {
+                event.preventDefault();
+                return;
+            }
+            form.dataset.submitting = 'true';
+            const submitBtn = event.submitter instanceof HTMLButtonElement
+                ? event.submitter
+                : form.querySelector('button[type="submit"]');
             if (submitBtn && !submitBtn.disabled) {
+                if (submitBtn.name) {
+                    const submittedValue = document.createElement('input');
+                    submittedValue.type = 'hidden';
+                    submittedValue.name = submitBtn.name;
+                    submittedValue.value = submitBtn.value;
+                    form.appendChild(submittedValue);
+                }
                 submitBtn.disabled = true;
                 const originalHtml = submitBtn.innerHTML;
                 submitBtn.dataset.originalHtml = originalHtml;

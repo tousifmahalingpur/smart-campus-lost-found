@@ -12,7 +12,7 @@
 Smart Campus is a centralized, secure Java web application built with **Java 17, Jakarta Servlets, JSP/JSTL, JDBC, MySQL 8.0, and Bootstrap 5**, packaged as a Maven WAR for **Apache Tomcat 10.1**.
 
 ### Key Features
-- **Secure Authentication & RBAC:** BCrypt password hashing, HTTP session management, CSRF protection, and strict `USER` vs `ADMIN` role separation.
+- **Secure Authentication & RBAC:** BCrypt password hashing, HTTP session management, CSRF protection, and an Admin/User sign-in choice verified against each account's stored role. Public registration creates only `USER` accounts; a maximum of two `ADMIN` accounts can be provisioned through the local setup tool.
 - **Lost & Found Reporting:** Validated item reporting with unique reference codes (`SC-L-*` / `SC-F-*`), optional magic-byte-verified image uploads, and privacy controls (`private_notes` and `hide_image_from_public`) for found items.
 - **Search & Filtering:** Parameterized JDBC search by keyword, category, type (`LOST`/`FOUND`), campus location, date range, and status.
 - **Intelligent Rule-Based Matching (100 Points):**
@@ -20,7 +20,7 @@ Smart Campus is a centralized, secure Java web application built with **Java 17,
   - Description Keyword Similarity: **30 pts**
   - Location Similarity (exact & nearby campus zones): **20 pts**
   - Date Proximity: **10 pts**
-- **Ownership Claims & Verified Handover:** Claim submission with private evidence, duplicate-claim prevention, administrator verification (`CLAIM_APPROVED`), and post-handover completion (`RECOVERED`) with an immutable `item_status_history` audit log.
+- **Ownership Claims & Verified Handover:** Claim submission with private evidence, duplicate-claim prevention, administrator verification (`CLAIM_APPROVED`), and post-handover completion (`RECOVERED`) with an `item_status_history` audit log. Administrators can permanently delete recovered reports and their related records after handover.
 - **In-App Notifications:** Automated notifications for reports, potential matches, claim decisions, and recoveries with read/unread tracking.
 
 ---
@@ -114,14 +114,14 @@ Never hardcode real passwords in committed files. Choose **one** of these option
 **Option B — Environment Variables:**
 Set `SMART_CAMPUS_DB_URL`, `SMART_CAMPUS_DB_USER`, and `SMART_CAMPUS_DB_PASSWORD` in your terminal or Windows Environment Variables.
 
-### Step 7: Create the Initial Secure Administrator Account
-No administrator password is hardcoded in the SQL script or Java code. After setting up MySQL and `db.properties`, run the interactive setup tool from the project root:
+### Step 7: Create Secure Administrator Accounts
+No administrator password is hardcoded in the SQL script or Java code. A maximum of two administrator accounts can exist. After setting up MySQL and `db.properties`, run the interactive setup tool from the project root to create the first account; run it again later to use the reserved second slot:
 ```powershell
 mvn compile exec:java "-Dexec.mainClass=com.smartcampus.util.AdminSetupTool"
 ```
-Follow the prompts to enter the administrator's name, email, phone, and a strong password.
+Follow the prompts to enter the administrator's name, email, phone, and a strong password. The sign-in page's **Administrator** choice is only for existing `ADMIN` accounts and does not create or grant admin access.
 
-*(Alternatively, set `SMART_CAMPUS_ADMIN_EMAIL` and `SMART_CAMPUS_ADMIN_PASSWORD` environment variables before starting Tomcat, and `AppStartupListener` will provision the admin account automatically if none exists.)*
+*(Alternatively, set `SMART_CAMPUS_ADMIN_EMAIL` and `SMART_CAMPUS_ADMIN_PASSWORD` environment variables before starting Tomcat; `AppStartupListener` can provision the first admin account if none exists.)*
 
 ---
 

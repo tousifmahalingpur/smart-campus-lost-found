@@ -13,8 +13,10 @@ import com.smartcampus.model.Item;
 import com.smartcampus.model.ItemStatusHistory;
 import com.smartcampus.model.User;
 import com.smartcampus.util.DBConnection;
+import com.smartcampus.util.FileUploadUtil;
 import com.smartcampus.util.ValidationUtil;
 
+import java.io.IOException;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.List;
@@ -64,6 +66,7 @@ public class AdminService {
 
     public void updateItemStatus(User admin, int itemId, Item.ItemStatus newStatus, String remarks) {
         requireAdmin(admin);
+        validateManualItemStatus(newStatus);
         String cleanRemarks = ValidationUtil.trimToNull(remarks);
         if (cleanRemarks == null) {
             cleanRemarks = "Status updated by administrator.";
@@ -108,6 +111,50 @@ public class AdminService {
                 } catch (SQLException ignored) {
                 }
             }
+        }
+    }
+
+    static void validateManualItemStatus(Item.ItemStatus status) {
+        if (status == Item.ItemStatus.CLAIM_APPROVED) {
+            throw new ValidationException("Approve a pending ownership claim from the Ownership Claims page.");
+        }
+        if (status == Item.ItemStatus.RECOVERED) {
+            throw new ValidationException("Mark an item recovered from the Item Recovery page after handover.");
+        }
+    }
+
+    public void deleteRecoveredItem(User admin, int itemId) {
+        requireAdmin(admin);
+
+        String imagePath = null;
+        try (Connection conn = DBConnection.getConnection()) {
+            conn.setAutoCommit(false);
+            try {
+                Item item = itemDAO.findById(conn, itemId);
+                if (item == null) {
+                    throw new ValidationException("Item not found.");
+                }
+                if (item.getStatus() != Item.ItemStatus.RECOVERED) {
+                    throw new ValidationException("Only recovered items can be deleted.");
+                }
+                if (!itemDAO.deleteRecoveredItem(conn, itemId)) {
+                    throw new ValidationException("This item is no longer recovered and cannot be deleted.");
+                }
+
+                imagePath = item.getImagePath();
+                conn.commit();
+            } catch (SQLException | RuntimeException e) {
+                DBConnection.rollbackQuietly(conn);
+                throw e;
+            }
+        } catch (SQLException e) {
+            throw new AppException("Error deleting recovered item.", e);
+        }
+
+        try {
+            FileUploadUtil.deleteItemImage(imagePath);
+        } catch (IOException e) {
+            throw new AppException("Recovered item was deleted, but its image could not be removed.", e);
         }
     }
 

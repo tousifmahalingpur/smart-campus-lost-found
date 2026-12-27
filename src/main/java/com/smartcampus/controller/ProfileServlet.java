@@ -58,6 +58,9 @@ public class ProfileServlet extends HttpServlet {
             resp.sendRedirect(req.getContextPath() + "/user/profile");
         } catch (ValidationException e) {
             req.setAttribute("profileError", e.getMessage());
+            req.setAttribute("name", name);
+            req.setAttribute("phone", phone);
+            req.setAttribute("department", department);
             req.getRequestDispatcher("/WEB-INF/views/user/profile.jsp").forward(req, resp);
         }
     }

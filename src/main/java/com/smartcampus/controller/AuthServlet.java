@@ -63,9 +63,10 @@ public class AuthServlet extends HttpServlet {
     private void handleLogin(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         String email = req.getParameter("email");
         String password = req.getParameter("password");
+        String accountType = req.getParameter("accountType");
 
         try {
-            User user = authService.authenticate(email, password);
+            User user = authService.authenticate(email, password, accountType);
 
             // Prevent session fixation by creating a fresh HTTP session upon login
             HttpSession oldSession = req.getSession(false);
@@ -85,6 +86,7 @@ public class AuthServlet extends HttpServlet {
         } catch (ValidationException e) {
             req.setAttribute("error", e.getMessage());
             req.setAttribute("email", email);
+            req.setAttribute("accountType", accountType);
             req.getRequestDispatcher("/WEB-INF/views/auth/login.jsp").forward(req, resp);
         }
     }

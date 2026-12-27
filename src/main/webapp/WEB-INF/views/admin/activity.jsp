@@ -12,7 +12,7 @@
 <main class="container py-4">
     <div class="row g-4">
         <div class="col-lg-3">
-            <jsp:include page="/WEB-INF/views/common/sidebar.jspf">
+            <jsp:include page="/WEB-INF/views/common/sidebar.jsp">
                 <jsp:param name="mode" value="admin"/>
                 <jsp:param name="active" value="activity"/>
             </jsp:include>
