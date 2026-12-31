@@ -11,6 +11,11 @@ export JAVA_OPTS="${JAVA_OPTS:--Xms64m -Xmx192m -XX:+UseSerialGC -Dfile.encoding
 # If no external MySQL URL is provided, start a lightweight built-in MariaDB instance
 # (MySQL-compatible) so the live demo works out-of-the-box with zero external setup.
 if [ -z "${SMART_CAMPUS_DB_URL}" ]; then
+    if [ "${SMART_CAMPUS_REQUIRE_EXTERNAL_DB:-false}" = "true" ]; then
+        echo "[Smart Campus] ERROR: SMART_CAMPUS_DB_URL is required in this deployment to prevent data loss."
+        exit 1
+    fi
+
     echo "[Smart Campus] No SMART_CAMPUS_DB_URL set — starting embedded MariaDB..."
 
     mkdir -p /run/mysqld /var/lib/mysql

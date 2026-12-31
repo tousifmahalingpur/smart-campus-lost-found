@@ -1,7 +1,5 @@
-# Render Blueprint for Smart Campus (Free Docker Web Service)
-# Deploys out-of-the-box with zero external setup (uses embedded MariaDB when
-# SMART_CAMPUS_DB_URL is unset). For persistent production data, optionally add
-# SMART_CAMPUS_DB_URL, SMART_CAMPUS_DB_USER, and SMART_CAMPUS_DB_PASSWORD in Render.
+# Render Blueprint for Smart Campus.
+# Render's free filesystem is ephemeral, so production must use an external DB.
 services:
   - type: web
     name: smart-campus-lost-found
@@ -9,6 +7,14 @@ services:
     plan: free
     healthCheckPath: /about
     envVars:
+      - key: SMART_CAMPUS_DB_URL
+        sync: false
+      - key: SMART_CAMPUS_DB_USER
+        sync: false
+      - key: SMART_CAMPUS_DB_PASSWORD
+        sync: false
+      - key: SMART_CAMPUS_REQUIRE_EXTERNAL_DB
+        value: "true"
       - key: SMART_CAMPUS_UPLOAD_DIR
         value: /app/uploads
       - key: SMART_CAMPUS_ADMIN_NAME

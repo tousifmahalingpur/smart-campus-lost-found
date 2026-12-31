@@ -1,7 +1,7 @@
 # Multi-stage Dockerfile for deploying Smart Campus (Jakarta Servlet 6.0 / Tomcat 10.1)
 # Supports BOTH:
-#   1. Zero-config free live demo (embedded low-memory MariaDB if SMART_CAMPUS_DB_URL is unset)
-#   2. Production external MySQL (when SMART_CAMPUS_DB_URL / USER / PASSWORD are provided)
+#   1. Local/ephemeral demo mode (embedded low-memory MariaDB if SMART_CAMPUS_DB_URL is unset)
+#   2. Persistent deployments using external MySQL (when SMART_CAMPUS_DB_URL / USER / PASSWORD are provided)
 
 # Stage 1: Build the WAR package with Maven + JDK 17
 FROM maven:3.9-eclipse-temurin-17 AS build

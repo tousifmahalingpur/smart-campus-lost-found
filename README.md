@@ -160,7 +160,39 @@ Run all Maven commands in the **VS Code Integrated Terminal** (`Ctrl + ~`) at th
 
 ---
 
-## 5. Troubleshooting Common Errors
+## 5. Free Persistent Database for Render
+
+Render's free web-service filesystem is ephemeral. The Render Blueprint therefore
+keeps the web service free but requires an external database; it will fail to
+start rather than silently create a fresh embedded database if the DB URL is
+missing.
+
+One free MySQL-compatible option is [TiDB Cloud Starter](https://docs.pingcap.com/tidbcloud/select-cluster-tier/#starter).
+Its documented free quota includes 5 GiB of row-based storage and 50 million
+Request Units per month for each of the first five MySQL-compatible instances,
+with no credit card required. The provider may restrict new connections if an
+instance exceeds its free quota. Review the [current plan details](https://docs.pingcap.com/tidbcloud/select-cluster-tier/#mysql-compatible-starter)
+before creating an instance.
+
+Setup:
+1. Create a **MySQL-compatible TiDB Cloud Starter** instance and enable its
+   public endpoint. Configure its firewall to allow the Render service to
+   connect; Render free services do not provide a fixed outbound IP.
+2. In the TiDB console, create the `smart_campus_db` database and run
+   `database/smart_campus_db.sql` against it. Use the instance's **Connect**
+   dialog to obtain its host, port, username, and password. Use the JDBC URL
+   format `jdbc:mysql://<host>:<port>/smart_campus_db?sslMode=VERIFY_IDENTITY&serverTimezone=Asia/Kolkata&characterEncoding=UTF-8`.
+3. In Render, set `SMART_CAMPUS_DB_URL`, `SMART_CAMPUS_DB_USER`, and
+   `SMART_CAMPUS_DB_PASSWORD` to those values, then deploy. Keep the password
+   in Render's environment settings, not in this repository.
+
+The previous embedded database was stored in Render's replaceable container;
+it is not copied automatically to TiDB. If the old database is still available,
+export and import it before switching. Uploaded images are still stored on the
+Render filesystem and may not survive a redeploy; this free setup makes the
+database records persistent, not image files.
+
+## 6. Troubleshooting Common Errors
 
 | Issue | Cause | Solution |
 | :--- | :--- | :--- |
